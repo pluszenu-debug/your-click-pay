@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClickPay Task - Digital Earning & Task Platform</title>
+    <style>
+        :root {
+            --bg-color: #07090e;
+            --card-bg: #0f172a;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --accent: #3b82f6;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            padding-bottom: 90px;
+        }
+        header {
+            background: var(--card-bg);
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        header h1 { font-size: 16px; color: var(--primary); font-weight: 800; }
+        .container { max-width: 600px; margin: 15px auto; padding: 0 12px; }
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .section-title {
+            font-size: 15px;
+            margin-bottom: 12px;
+            color: var(--primary);
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+        .action-btn {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .action-btn:hover { background: var(--primary-hover); }
+        .action-btn.secondary { background: var(--accent); }
+        .action-btn.danger { background: var(--danger); }
+
+        .box {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            background: #020617;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: white;
+            font-size: 12px;
+        }
+        input[type="file"] {
+            padding: 8px;
+            background: #020617;
+            cursor: pointer;
+        }
+        .bank-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .bank-opt {
+            background: #020617;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px;
+            font-size: 11px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .bank-opt.selected {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(16, 185, 129, 0.1);
+            font-weight: bold;
+        }
+        .inline-alert {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--danger);
+            color: #fca5a5;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            margin-top: 10px;
+            display: none;
+            text-align: center;
+        }
+        .inline-success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--primary);
+            color: #6ee7b7;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            margin-top: 10px;
+            display: none;
+            text-align: center;
+        }
+        .wallet-card {
+            background: linear-gradient(135deg, #065f46, #047857);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 15px;
+            color: white;
+        }
+        .wallet-balance { font-size: 26px; font-weight: bold; margin: 6px 0; }
+        .wallet-actions { display: flex; gap: 10px; margin-top: 12px; }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; width: 100%;
+            background-color: #020617;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1000;
+        }
+        .nav-item {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            background: none;
+            border: none;
+            text-align: center;
+        }
+        .nav-item.active { color: var(--primary); }
+        .nav-item span { display: block; font-size: 16px; margin-bottom: 2px; }
+        
+        .badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .promo-banner {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid var(--accent);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            margin-bottom: 12px;
+            color: #93c5fd;
+            text-align: center;
+            line-height: 1.5;
+        }
+        .link-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .link-buttons a {
+            flex: 1;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>⚡ ClickPay Task</h1>
+        <div id="userBadge" class="badge">Connected</div>
+    </header>
+
+    <div class="container">
+        <!-- 1. AUTH / REGISTRATION SECTION -->
+        <div id="auth-section" class="section active">
+            <div class="box">
+                <div class="section-title">🔐 Registration & Login / ምዝገባ እና መግቢያ</div>
+                <div class="form-group">
+                    <label>Select User Type / የመዝጋቢ ዓይነት ይምረጡ</label>
+                    <select id="userRole" onchange="toggleRoleFields()">
+                        <option value="worker">Worker / ስራ ፈላጊ (Earn Money)</option>
+                        <option value="advertiser">Advertiser / አሰሪ (Post Tasks)</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Email / ኢሜል</label><input type="email" id="authEmail" placeholder="user@gmail.com"></div>
+                <div class="form-group"><label>Password / ሚስጥር ቁጥር</label><input type="password" id="authPass" placeholder="******"></div>
+
+                <div id="workerFields">
+                    <div class="form-group"><label>Full Name / ሙሉ ስም</label><input type="text" id="workerName" placeholder="Abrish Amro"></div>
+                    <div class="form-group"><label>Telegram Username (Required) / የቴሌግራም ዩዘር ኔም</label><input type="text" id="workerTg" placeholder="@username"></div>
+                </div>
+
+                <div id="advertiserFields" style="display:none;">
+                    <div class="form-group"><label>Phone Number (Required) / ስልክ ቁጥር</label><input type="text" id="advPhone" placeholder="0988375754"></div>
+                    <div class="form-group"><label>Company/Name / መለያ ስም</label><input type="text" id="advName" placeholder="Business Name"></div>
+                </div>
+
+                <button class="action-btn" style="width:100%; padding:12px; margin-top:5px;" onclick="handleRegistration()">Confirm & Register (አረጋግጥ)</button>
+                <div id="authAlertBox" class="inline-alert">እባኮን መረጃዎን በትክክል ይሙሉ!</div>
+                <div id="authSuccessBox" class="inline-success">አካውንትዎ ተመዝግቧል! ወደ ዳሽቦርድ በመግባት ላይ...</div>
+            </div>
+        </div>
+
+        <!-- 2. WORKER DASHBOARD SECTION -->
+        <div id="worker-dashboard" class="section">
+            <div class="promo-banner">
+                💡 <b>Worker Notice:</b> Follow channels, click tasks to earn 2 ETB per task. Automatically verified via bot.
+            </div>
+            
+            <div class="wallet-card">
+                <div style="font-size: 12px; opacity: 0.9;" id="workerProfileName">My Balance / የእኔ ማይ ባላንስ</div>
+                <div class="wallet-balance" id="workerBalance">0.00 ETB</div>
+                <div style="font-size: 11px; opacity: 0.8;">Status: <b id="workerSubStatus" style="color:var(--warning);">Not Active</b></div>
+                <div class="wallet-actions">
+                    <button class="action-btn" style="flex:1; background:white; color:#065f46;" onclick="openRechargeModal()">Recharge / ሪቻርጅ</button>
+                    <button class="action-btn" style="flex:1; background:#022c22; border:1px solid #10b981;" onclick="openWithdrawModal()">Withdraw / ዊዝድሮ</button>
+                </div>
+            </div>
+
+            <div class="box" style="margin-bottom: 15px;">
+                <div style="font-size: 13px; font-weight:bold; color:var(--primary); margin-bottom:8px;">🔑 Enter Bot Code / የቦት ኮድ ማስገቢያ</div>
+                <div class="form-group"><input type="text" id="inputActivationCode" placeholder="Enter code here (e.g. CP-500-ABC)"></div>
+                <button class="action-btn" style="width:100%; margin-bottom:8px;" onclick="redeemCode()">Confirm Code & Fill Balance</button>
+                <a href="https://t.me/CLIKPAY_BOT" target="_blank" class="action-btn secondary" style="width:100%; display:block; background:#2563eb;">Get Code from Bot</a>
+                
+                <div id="workerCodeAlert" class="inline-alert">እባክዎ ትክክለኛ ወይም ያልተጠቀመ ኮድ ያስገቡ! (Invalid/Used Code)</div>
+                <div id="workerCodeSuccess" class="inline-success">ኮዱ ተቀባይነት አግኝቷል! ባላንስዎ ተሞልቷል።</div>
+            </div>
+
+            <div class="section-title"><span>📋 Available Tasks / የሚገኙ ስራዎች</span></div>
+            <div id="workerTasksList"></div>
+
+            <div class="link-buttons">
+                <a href="https://t.me/click_Pay_official_Channel" target="_blank" class="action-btn secondary" style="background:#2563eb;">📢 Official Channel</a>
+                <a href="https://t.me/CLIKPAY_BOT" target="_blank" class="action-btn" style="background:#059669;">🤖 Telegram Bot</a>
+            </div>
+        </div>
+
+        <!-- 3. ADVERTISER DASHBOARD SECTION -->
+        <div id="advertiser-dashboard" class="section">
+            <div class="promo-banner">
+                📢 <b>Advertiser Notice:</b> Balance is 0.00 initially. Recharge first to post ads. Packages: 24h (500 ETB) | 1 Week (3000 ETB) | 1 Month (7000 ETB).
+            </div>
+
+            <div class="wallet-card" style="background: linear-gradient(135deg, #1e3a8a, #2563eb);">
+                <div style="font-size: 12px; opacity: 0.9;" id="advProfileName">My Balance / የእኔ ማይ ባላንስ</div>
+                <div class="wallet-balance" id="advBalance">0.00 ETB</div>
+                <div class="wallet-actions">
+                    <button class="action-btn" style="flex:1; background:white; color:#1e3a8a;" onclick="openRechargeModal()">Recharge / ሪቻርጅ</button>
+                </div>
+            </div>
+
+            <!-- Advertiser Bot Code Section -->
+            <div class="box" style="margin-bottom: 15px;">
+                <div style="font-size: 13px; font-weight:bold; color:var(--accent); margin-bottom:8px;">🔑 Enter Bot Code / የቦት ኮድ ማስገቢያ</div>
+                <div class="form-group"><input type="text" id="advInputActivationCode" placeholder="Enter code here (e.g. CP-500-ABC)"></div>
+                <button class="action-btn secondary" style="width:100%; margin-bottom:8px;" onclick="advRedeemCode()">Confirm Code & Fill Balance</button>
+                <a href="https://t.me/CLIKPAY_BOT" target="_blank" class="action-btn secondary" style="width:100%; display:block; background:#2563eb;">Get Code from Bot</a>
+                
+                <div id="advCodeAlert" class="inline-alert">እባክዎ ትክክለኛ ወይም ያልተጠቀመ ኮድ ያስገቡ! (Invalid/Used Code)</div>
+                <div id="advCodeSuccess" class="inline-success">ኮዱ ተቀባይነት አግኝቷል! ባላንስዎ ተሞልቷል።</div>
+            </div>
+
+            <div class="box">
+                <div class="section-title">🚀 Post Task / ማስታወቂያ ፖስት ማድረጊያ</div>
+                <div class="form-group"><label>Platform / ፕላትፎርም</label>
+                    <select id="postPlatform">
+                        <option value="Telegram">Telegram</option>
+                        <option value="TikTok">TikTok</option>
+                        <option value="YouTube">YouTube</option>
+                        <option value="Instagram">Instagram</option>
+                        <option value="Facebook">Facebook</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Channel/Page Name / የቻናል ወይም የገጽ ስም</label><input type="text" id="postChannelName" placeholder="Service Name"></div>
+                <div class="form-group"><label>Target Users Count / የሰዉ ብዛት</label><input type="number" id="postTargetCount" placeholder="100"></div>
+                <div class="form-group"><label>Full Link / ሙሉ ሊንክ</label><input type="text" id="postLink" placeholder="https://t.me/..."></div>
+                <div class="form-group"><label>Duration Package / የጊዜ ገደብ ፓኬጅ</label>
+                    <select id="postDurationPackage">
+                        <option value="500">24 Hours (500 ETB)</option>
+                        <option value="3000">1 Week (3000 ETB)</option>
+                        <option value="7000">1 Month (7000 ETB)</option>
+                    </select>
+                </div>
+                <button class="action-btn" style="width:100%; padding:12px;" onclick="confirmAndPostTask()">Confirm Post</button>
+                <div id="advAlertBox" class="inline-alert">ሂሳብዎ በቂ አይደለም! እባክዎ መጀመሪያ ሪቻርጅ ያድርጉ።</div>
+                <div id="advSuccessBox" class="inline-success">ማስታወቂያው በተሳካ ሁኔታ ተፖስቷል!</div>
+            </div>
+
+            <div class="link-buttons">
+                <a href="https://t.me/click_Pay_official_Channel" target="_blank" class="action-btn secondary" style="background:#2563eb;">📢 Official Channel</a>
+                <a href="https://t.me/CLIKPAY_BOT" target="_blank" class="action-btn" style="background:#059669;">🤖 Telegram Bot</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECHARGE MODAL -->
+    <div id="rechargeModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:2000; justify-content:center; align-items:center; padding:15px;">
+        <div class="box" style="width:100%; max-width:400px; max-height:90vh; overflow-y:auto; border: 1px solid var(--primary);">
+            <div style="font-size:15px; font-weight:bold; color:var(--primary); margin-bottom:10px;">💳 Payment & Recharge / የክፍያ መረጃ</div>
+            <div style="background: #020617; padding: 10px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 12px; font-size: 12px; line-height: 1.6;">
+                🏦 <b>Abyssinia Bank:</b> 199288423 (Name: ABRHAME AMRO)<br>
+                📱 <b>Telebirr:</b> 0988375754 (Name: ABRHAME AMRO)
+            </div>
+            <div class="form-group"><label>Bank / Telebirr Name / የባንክ ወይም ቴሌብር ስም</label><input type="text" id="recBankName" placeholder="Telebirr / Awash / CBE"></div>
+            <div class="form-group"><label>Your Name / ስምዎ</label><input type="text" id="recSenderName" placeholder="Full Name"></div>
+            <div class="form-group"><label>Transaction ID / የትራንዛክሽን አይዲ</label><input type="text" id="recTxId" placeholder="TRX12345678"></div>
+            <div class="form-group"><label>Upload Payment Screenshot / የደረሰኝ ፎቶ ያስገቡ</label><input type="file" id="recProofFile" accept="image/*"></div>
+            <button class="action-btn" style="width:100%; margin-top:5px;" onclick="submitRechargeToBot()">Confirm</button>
+            <div id="recAlertBox" class="inline-alert">እባክዎ ሁሉንም መረጃዎች እና ፎቶ በትክክል ይሙሉ!</div>
+            <button onclick="closeRechargeModal()" class="action-btn danger" style="width:100%; margin-top:8px;">Close / ዝጋ</button>
+        </div>
+    </div>
+
+    <!-- WITHDRAW MODAL -->
+    <div id="withdrawModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:2000; justify-content:center; align-items:center; padding:15px;">
+        <div class="box" style="width:100%; max-width:400px; border: 1px solid var(--accent);">
+            <div style="font-size:15px; font-weight:bold; color:var(--accent); margin-bottom:10px;">💸 Request Withdrawal / የገንዘብ ውጪ ማመልከቻ</div>
+            
+            <div class="form-group"><label>Select Bank / ባንክ ይምረጡ</label></div>
+            <div class="bank-grid">
+                <div class="bank-opt selected" onclick="selectBank(this, 'Telebirr')">Telebirr</div>
+                <div class="bank-opt" onclick="selectBank(this, 'CBE')">CBE</div>
+                <div class="bank-opt" onclick="selectBank(this, 'Abyssinia')">Abyssinia</div>
+                <div class="bank-opt" onclick="selectBank(this, 'Awash')">Awash</div>
+                <div class="bank-opt" onclick="selectBank(this, 'Coop Bank')">Coop Bank</div>
+                <div class="bank-opt" onclick="selectBank(this, 'Dashen')">Dashen</div>
+            </div>
+
+            <div class="form-group"><label>Withdrawal Amount (ETB) / የሚወጣው ገንዘብ መጠን</label><input type="number" id="wdAmount" placeholder="1000"></div>
+            <div class="form-group"><label>Full Name / ሙሉ ስም</label><input type="text" id="wdFullName" placeholder="Full Name"></div>
+            <div class="form-group"><label>Account/Phone Number / የባንክ አካውንት ወይም ስልክ ቁጥር</label><input type="text" id="wdAccount" placeholder="09xxxxxxxx / Bank Acc"></div>
+            
+            <button class="action-btn secondary" style="width:100%; margin-top:5px;" onclick="submitWithdrawToBot()">Confirm</button>
+            <div id="wdAlertBox" class="inline-alert">እባክዎ ሁሉንም መረጃዎች በትክክል ይሙሉ!</div>
+            <button onclick="closeWithdrawModal()" class="action-btn danger" style="width:100%; margin-top:8px;">Close / ዝጋ</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-item active" id="navHomeBtn" onclick="switchTab('auth-section')"><span>🔐</span>Register</button>
+        <button class="nav-item" id="navDashBtn" style="display:none;" onclick="openDashboardTab()"><span>📊</span>Dashboard</button>
+    </div>
+
+    <script>
+        // እንደ አዲስ እንዲመዘገብ የድሮውን መረጃ አጽድተን አዲስ ዴቪድ አይዲ እንፈጥራለን
+        localStorage.removeItem('clickpay_registered_device');
+        localStorage.removeItem('clickpay_current_user');
+        
+        let deviceId = 'DEV-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+        localStorage.setItem('clickpay_device_id', deviceId);
+        document.getElementById('userBadge').textContent = `Connected: ${deviceId}`;
+
+        let registeredDevice = null;
+        let currentUser = null;
+        let activeTasks = JSON.parse(localStorage.getItem('clickpay_active_tasks') || '[]');
+        let usedCodes = JSON.parse(localStorage.getItem('clickpay_used_codes') || '[]');
+        let selectedBankName = 'Telebirr';
+
+        function toggleRoleFields() {
+            let role = document.getElementById('userRole').value;
+            if(role === 'worker') {
+                document.getElementById('workerFields').style.display = 'block';
+                document.getElementById('advertiserFields').style.display = 'none';
+            } else {
+                document.getElementById('workerFields').style.display = 'none';
+                document.getElementById('advertiserFields').style.display = 'block';
+            }
+        }
+
+        function handleRegistration() {
+            let role = document.getElementById('userRole').value;
+            let email = document.getElementById('authEmail').value.trim();
+            let pass = document.getElementById('authPass').value.trim();
+
+            if(!email || !pass) {
+                showInlineAlert('authAlertBox');
+                return;
+            }
+
+            if(role === 'worker') {
+                let name = document.getElementById('workerName').value.trim();
+                let tg = document.getElementById('workerTg').value.trim();
+                if(!name || !tg) { showInlineAlert('authAlertBox'); return; }
+                currentUser = { type: 'worker', name, email, balance: 0.00, subscribed: false, completedTasks: [] };
+            } else {
+                let phone = document.getElementById('advPhone').value.trim();
+                let advName = document.getElementById('advName').value.trim();
+                if(!phone || !advName) { showInlineAlert('authAlertBox'); return; }
+                currentUser = { type: 'advertiser', name: advName, email, phone, balance: 0.00 };
+            }
+
+            localStorage.setItem('clickpay_registered_device', deviceId);
+            saveUserData();
+            document.getElementById('navDashBtn').style.display = 'block';
+            
+            let successBox = document.getElementById('authSuccessBox');
+            successBox.style.display = 'block';
+            setTimeout(() => {
+                successBox.style.display = 'none';
+                openDashboardTab();
+            }, 1500);
+        }
+
+        function showInlineAlert(elementId) {
+            let box = document.getElementById(elementId);
+            box.style.display = 'block';
+            setTimeout(() => { box.style.display = 'none'; }, 4000);
+        }
+
+        function openDashboardTab() {
+            if(!currentUser) return;
+            if(currentUser.type === 'worker') {
+                document.getElementById('workerProfileName').textContent = `Welcome, ${currentUser.name}`;
+                renderWorkerTasks();
+                switchTab('worker-dashboard');
+            } else {
+                document.getElementById('advProfileName').textContent = `Welcome, ${currentUser.name}`;
+                document.getElementById('advBalance').textContent = currentUser.balance.toFixed(2) + " ETB";
+                switchTab('advertiser-dashboard');
+            }
+        }
+
+        function renderWorkerTasks() {
+            let container = document.getElementById('workerTasksList');
+            container.innerHTML = '';
+            
+            let availableForUser = activeTasks.filter(t => !(currentUser.completedTasks && currentUser.completedTasks.includes(t.id)));
+
+            if(availableForUser.length === 0) {
+                container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No active tasks available right now.</div>`;
+                document.getElementById('workerBalance').textContent = currentUser.balance.toFixed(2) + " ETB";
+                return;
+            }
+
+            availableForUser.forEach((t) => {
+                container.innerHTML += `
+                    <div class="card" id="task-card-${t.id}">
+                        <div style="font-size:13px; font-weight:bold; margin-bottom:3px;">${t.platform} - ${t.name}</div>
+                        <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">Reward: <b style="color:var(--primary);">2 ETB</b></div>
+                        <div style="display:flex; gap:8px; margin-bottom:8px;">
+                            <a href="${t.link}" target="_blank" class="action-btn secondary" style="flex:1; text-decoration:none; text-align:center;">Open Link</a>
+                            <button class="action-btn" id="btn-tap-${t.id}" style="flex:1;" onclick="tapTask(${t.id})">Tap Completed</button>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('workerBalance').textContent = currentUser.balance.toFixed(2) + " ETB";
+        }
+
+        function tapTask(taskId) {
+            let taskIndex = activeTasks.findIndex(item => item.id === taskId);
+            if(taskIndex === -1) return;
+
+            if(!currentUser.completedTasks) currentUser.completedTasks = [];
+            if(currentUser.completedTasks.includes(taskId)) return;
+
+            currentUser.completedTasks.push(taskId);
+            currentUser.balance += 2.00;
+            saveUserData();
+
+            activeTasks.splice(taskIndex, 1);
+            localStorage.setItem('clickpay_active_tasks', JSON.stringify(activeTasks));
+
+            renderWorkerTasks();
+            window.open('https://t.me/CLIKPAY_BOT?start=task_' + taskId, '_blank');
+        }
+
+        function redeemCode() {
+            let code = document.getElementById('inputActivationCode').value.trim();
+            if(!code) { showInlineAlert('workerCodeAlert'); return; }
+            if(usedCodes.includes(code)) { showInlineAlert('workerCodeAlert'); return; }
+
+            // ኮዶችን መቀበል (አንድ ኮድ ለአንድ ጊዜ ብቻ)
+            if(code.startsWith('CP-') || code.length >= 5) {
+                usedCodes.push(code);
+                localStorage.setItem('clickpay_used_codes', JSON.stringify(usedCodes));
+
+                let addedAmount = 500;
+                if(code.includes('3K')) addedAmount = 3000;
+                if(code.includes('7K')) addedAmount = 7000;
+
+                currentUser.balance += addedAmount;
+                currentUser.subscribed = true;
+                saveUserData();
+
+                if(document.getElementById('workerSubStatus')) {
+                    document.getElementById('workerSubStatus').textContent = 'Active';
+                    document.getElementById('workerSubStatus').style.color = 'var(--primary)';
+                }
+                
+                let sBox = document.getElementById('workerCodeSuccess');
+                sBox.style.display = 'block';
+                setTimeout(() => { sBox.style.display = 'none'; }, 3000);
+                renderWorkerTasks();
+                window.open('https://t.me/CLIKPAY_BOT?start=recharge_success', '_blank');
+            } else {
+                showInlineAlert('workerCodeAlert');
+            }
+            document.getElementById('inputActivationCode').value = '';
+        }
+
+        function advRedeemCode() {
+            let code = document.getElementById('advInputActivationCode').value.trim();
+            if(!code) { showInlineAlert('advCodeAlert'); return; }
+            if(usedCodes.includes(code)) { showInlineAlert('advCodeAlert'); return; }
+
+            if(code.startsWith('CP-') || code.length >= 5) {
+                usedCodes.push(code);
+                localStorage.setItem('clickpay_used_codes', JSON.stringify(usedCodes));
+
+                let addedAmount = 500;
+                if(code.includes('3K')) addedAmount = 3000;
+                if(code.includes('7K')) addedAmount = 7000;
+
+                currentUser.balance += addedAmount;
+                saveUserData();
+
+                document.getElementById('advBalance').textContent = currentUser.balance.toFixed(2) + " ETB";
+
+                let sBox = document.getElementById('advCodeSuccess');
+                sBox.style.display = 'block';
+                setTimeout(() => { sBox.style.display = 'none'; }, 3000);
+                window.open('https://t.me/CLIKPAY_BOT?start=recharge_success', '_blank');
+            } else {
+                showInlineAlert('advCodeAlert');
+            }
+            document.getElementById('advInputActivationCode').value = '';
+        }
+
+        function confirmAndPostTask() {
+            let packagePrice = Number(document.getElementById('postDurationPackage').value);
+            if(currentUser.balance < packagePrice) {
+                showInlineAlert('advAlertBox');
+                return;
+            }
+            let platform = document.getElementById('postPlatform').value;
+            let name = document.getElementById('postChannelName').value.trim();
+            let target = Number(document.getElementById('postTargetCount').value);
+            let link = document.getElementById('postLink').value.trim();
+
+            if(!name || !target || !link) {
+                showInlineAlert('advAlertBox');
+                return;
+            }
+
+            currentUser.balance -= packagePrice;
+            saveUserData();
+            document.getElementById('advBalance').textContent = currentUser.balance.toFixed(2) + " ETB";
+            
+            let newTask = { id: Date.now(), platform, name, target, link, advertiser: currentUser.name };
+            activeTasks.push(newTask);
+            localStorage.setItem('clickpay_active_tasks', JSON.stringify(activeTasks));
+
+            let sBox = document.getElementById('advSuccessBox');
+            sBox.style.display = 'block';
+            setTimeout(() => { sBox.style.display = 'none'; }, 3000);
+
+            document.getElementById('postChannelName').value = '';
+            document.getElementById('postTargetCount').value = '';
+            document.getElementById('postLink').value = '';
+            window.open('https://t.me/CLIKPAY_BOT?start=task_posted', '_blank');
+        }
+
+        function openRechargeModal() { document.getElementById('rechargeModal').style.display = 'flex'; }
+        function closeRechargeModal() { document.getElementById('rechargeModal').style.display = 'none'; }
+
+        function openWithdrawModal() { document.getElementById('withdrawModal').style.display = 'flex'; }
+        function closeWithdrawModal() { document.getElementById('withdrawModal').style.display = 'none'; }
+
+        function selectBank(element, bankName) {
+            document.querySelectorAll('.bank-opt').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedBankName = bankName;
+        }
+
+        function submitRechargeToBot() {
+            let bank = document.getElementById('recBankName').value.trim();
+            let sender = document.getElementById('recSenderName').value.trim();
+            let txId = document.getElementById('recTxId').value.trim();
+            let fileInput = document.getElementById('recProofFile').files.length;
+            
+            if(!bank || !sender || !txId || fileInput === 0) {
+                showInlineAlert('recAlertBox');
+                return;
+            }
+            window.open('https://t.me/CLIKPAY_BOT?start=recharge_' + txId, '_blank');
+            closeRechargeModal();
+        }
+
+        function submitWithdrawToBot() {
+            let amount = document.getElementById('wdAmount').value.trim();
+            let fullName = document.getElementById('wdFullName').value.trim();
+            let account = document.getElementById('wdAccount').value.trim();
+            
+            if(!amount || !fullName || !account) {
+                showInlineAlert('wdAlertBox');
+                return;
+            }
+            window.open('https://t.me/CLIKPAY_BOT?start=withdraw_' + amount, '_blank');
+            closeWithdrawModal();
+        }
+
+        function saveUserData() {
+            localStorage.setItem('clickpay_current_user', JSON.stringify(currentUser));
+        }
+
+        function switchTab(sectionId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
